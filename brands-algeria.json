@@ -1,0 +1,38 @@
+{
+  "new": [
+    "iPhone",
+    "Samsung Galaxy",
+    "Xiaomi",
+    "OPPO",
+    "Honor",
+    "Huawei",
+    "Vivo",
+    "OnePlus",
+    "Google Pixel",
+    "Realme"
+  ],
+  "used": [
+    "iPhone",
+    "Samsung Galaxy",
+    "Huawei",
+    "Xiaomi",
+    "OPPO",
+    "Vivo",
+    "Honor",
+    "OnePlus",
+    "LG",
+    "Nokia"
+  ],
+  "accessory": [
+    "Anker",
+    "Baseus",
+    "UGREEN",
+    "Samsung",
+    "Apple",
+    "Xiaomi",
+    "JBL",
+    "Sony",
+    "Spigen",
+    "OtterBox"
+  ]
+}

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-i18n="pageTitle">Mobile Mix — New &amp; Used Phones</title>
+  <meta name="description" content="Bilingual phone store: new and used phones with clear prices in Algerian dinar." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="announce">
+    <div class="container announce-inner">
+      <span data-i18n="announce">Free technical inspection + clear warranty on every used phone</span>
+      <button id="langToggle" class="lang-btn" type="button">عربي</button>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark">MM</span>
+        <span class="brand-text">
+          <strong data-i18n="brandName">Mobile Mix</strong>
+          <small data-i18n="brandTag">New · Used · Accessories</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="Primary">
+        <a href="#new" data-i18n="navNew">New</a>
+        <a href="#used" data-i18n="navUsed">Used</a>
+        <a href="#accessories" data-i18n="navAccessories">Accessories</a>
+        <a href="#compare" data-i18n="navCompare">Compare</a>
+      </nav>
+
+      <button class="cart-btn" id="cartBtn" type="button">
+        <span aria-hidden="true">🛒</span>
+        <span data-i18n="cart">Cart</span>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <span class="pill" data-i18n="heroPill">A smarter way to buy phones</span>
+          <h1 data-i18n="heroTitle">New phones. Honest deals. One clear choice.</h1>
+          <p data-i18n="heroText">Browse new arrivals and carefully checked used phones — each with a clear condition, battery health and warranty, priced in Algerian dinar.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#new" data-i18n="heroBtnNew">Shop new phones</a>
+            <a class="btn btn-ghost" href="#used" data-i18n="heroBtnUsed">See used phones</a>
+          </div>
+          <div class="hero-stats">
+            <div><strong data-i18n="heroStat1">1,200+</strong><span data-i18n="heroStat1Label">phones checked</span></div>
+            <div><strong data-i18n="heroStat2">92%</strong><span data-i18n="heroStat2Label">avg. battery health</span></div>
+            <div><strong data-i18n="heroStat3">6 months</strong><span data-i18n="heroStat3Label">warranty on used</span></div>
+          </div>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-phone hero-phone-back"></div>
+          <div class="hero-phone hero-phone-front">
+            <span class="hero-notch"></span>
+            <span class="hero-screen-line one"></span>
+            <span class="hero-screen-line two"></span>
+            <span class="hero-screen-line three"></span>
+          </div>
+          <span class="hero-badge" data-i18n="heroBadge">Battery tested</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILTER BAR -->
+    <section id="shop" class="section section-tint">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 data-i18n="filterTitle">Find your phone</h2>
+            <p class="section-sub" data-i18n="filterSub">Add a target price and we show phones within 5,000 DA above or below it.</p>
+          </div>
+        </div>
+
+        <div class="filters">
+          <div class="filter-row">
+            <span class="filter-label" data-i18n="condition">Condition</span>
+            <div class="chips" id="conditionChips" role="group" aria-label="Condition filter">
+              <button class="chip is-active" type="button" data-value="all" data-i18n="fAll">All</button>
+              <button class="chip" type="button" data-value="new" data-i18n="fNew">New</button>
+              <button class="chip" type="button" data-value="used" data-i18n="fUsed">Used</button>
+            </div>
+          </div>
+
+          <div class="filter-row filter-row--wrap">
+            <label class="filter-label" for="storageFilter" data-i18n="storage">Storage</label>
+            <select class="select" id="storageFilter">
+              <option value="all" data-i18n="fAll">All</option>
+              <option value="128">128GB</option>
+              <option value="256">256GB</option>
+              <option value="512">512GB</option>
+            </select>
+
+            <div class="price-control">
+              <label class="filter-label" for="targetPrice" data-i18n="targetPrice">Target price (DA)</label>
+              <input class="price-input" type="number" id="targetPrice" min="0" step="1000" inputmode="numeric" data-i18n-ph="targetPricePh" placeholder="e.g. 70000" />
+            </div>
+          </div>
+
+          <p class="filter-hint" id="rangeHint" data-i18n="rangeAll">Enter a target price to narrow the results (±5,000 DA)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW PHONES -->
+    <section id="new" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div><h2 data-i18n="newTitle">New</h2></div>
+          <a class="link" href="#used" data-i18n="viewUsed">See used phones</a>
+        </div>
+        <div class="product-grid" id="newGrid"></div>
+        <p class="empty-state" id="newEmpty" hidden data-i18n="noResults">No phones match these filters.</p>
+      </div>
+    </section>
+
+    <!-- USED PHONES -->
+    <section id="used" class="section section-tint">
+      <div class="container">
+        <div class="section-head">
+          <div><h2 data-i18n="usedTitle">Used</h2></div>
+        </div>
+        <div class="product-grid" id="usedGrid"></div>
+        <p class="empty-state" id="usedEmpty" hidden data-i18n="noResults">No phones match these filters.</p>
+      </div>
+    </section>
+
+    <!-- ACCESSORIES -->
+    <section id="accessories" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow" data-i18n="accEyebrow">Complete your setup</span>
+            <h2 data-i18n="accTitle">Accessories</h2>
+            <p class="section-sub" data-i18n="accText">Original chargers, cables, cases and audio — tested before shipping.</p>
+          </div>
+        </div>
+        <div class="accessory-grid" id="accessoriesGrid"></div>
+        <p class="empty-state" id="accessoriesEmpty" hidden></p>
+      </div>
+    </section>
+
+    <!-- AI COMPARISON -->
+    <section id="compare" class="section section-tint">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow" data-i18n="compareEyebrow">Clear differences</span>
+            <h2><span class="ai-tag">AI</span> <span data-i18n="compareToolTitle">Compare two phones</span></h2>
+            <p class="section-sub" data-i18n="compareClientSub">Pick any two phones — the local AI compares their saved details side by side.</p>
+          </div>
+        </div>
+        <div class="compare-panel compare-panel--client">
+          <div class="field-row">
+            <div class="field">
+              <label for="clientCompareA" data-i18n="phoneA">Phone A</label>
+              <select class="select" id="clientCompareA"></select>
+            </div>
+            <div class="field">
+              <label for="clientCompareB" data-i18n="phoneB">Phone B</label>
+              <select class="select" id="clientCompareB"></select>
+            </div>
+          </div>
+          <div id="clientCompareResult" class="compare-result"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRUST -->
+    <section id="trust" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow" data-i18n="trustEyebrow">Why customers trust us</span>
+            <h2 data-i18n="trustTitle">Confidence built in</h2>
+          </div>
+        </div>
+        <div class="trust-grid">
+          <article class="trust-card"><span>✅</span><h3 data-i18n="trust1Title">Technical inspection</h3><p data-i18n="trust1Desc">Every device is tested before listing.</p></article>
+          <article class="trust-card"><span>🛡️</span><h3 data-i18n="trust2Title">Clear warranty</h3><p data-i18n="trust2Desc">Warranty period shown on each product card.</p></article>
+          <article class="trust-card"><span>📦</span><h3 data-i18n="trust3Title">Reliable delivery</h3><p data-i18n="trust3Desc">Carefully packed and tracked.</p></article>
+          <article class="trust-card"><span>💬</span><h3 data-i18n="trust4Title">Direct contact</h3><p data-i18n="trust4Desc">Chat with us before you decide.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta">
+      <div class="container cta-inner">
+        <div>
+          <h2 data-i18n="ctaTitle">Still deciding between new and used?</h2>
+          <p data-i18n="ctaText">Message us and we will help you compare battery health, condition and price.</p>
+        </div>
+        <a class="btn btn-light" href="#top" data-i18n="ctaBtn">Contact us</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p data-i18n="footerText">Mobile Mix — new and used phones with clear condition labels.</p>
+      <div class="footer-links">
+        <a class="footer-link" href="admin.html" data-i18n="adminLink">Admin</a>
+        <small data-i18n="footerRights">All rights reserved.</small>
+      </div>
+    </div>
+  </footer>
+
+  <!-- PHONE DETAILS OVERLAY -->
+  <div class="modal" id="phoneModal" hidden>
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" type="button" data-modal-close aria-label="Close">×</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <script src="data.js" defer></script>
+  <script src="brands.js" defer></script>
+  <script src="phone-kb.js" defer></script>
+  <script src="compare.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

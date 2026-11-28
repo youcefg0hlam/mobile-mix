@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-i18n="adminPageTitle">Admin — Mobile Mix</title>
+  <meta name="description" content="Add and manage phones in the Mobile Mix catalogue." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="announce">
+    <div class="container announce-inner">
+      <span data-i18n="brandTag">New · Used · Accessories</span>
+      <button id="langToggle" class="lang-btn" type="button">عربي</button>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">MM</span>
+        <span class="brand-text">
+          <strong data-i18n="brandName">Mobile Mix</strong>
+          <small data-i18n="backToStore">Back to store</small>
+        </span>
+      </a>
+      <nav class="main-nav">
+        <a class="link" href="index.html" data-i18n="backToStore">Back to store</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="admin-shell">
+    <div class="container">
+      <h1 data-i18n="adminTitle">Phone manager</h1>
+      <p class="section-sub" data-i18n="adminSubtitle">Add phones to this browser catalogue with their full details.</p>
+      <p class="notice" data-i18n="adminNote">Changes are saved in this browser only (localStorage).</p>
+
+      <div class="admin-grid">
+        <form class="form-card" id="phoneForm">
+          <h2 data-i18n="formTitle">Add a product</h2>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="pType" data-i18n="productType">Product type</label>
+              <select id="pType">
+                <option value="phone" data-i18n="typePhone">Phone</option>
+                <option value="accessory" data-i18n="typeAccessory">Accessory</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pBrand" data-i18n="brand">Brand</label>
+              <input id="pBrand" type="text" list="brandOptions" autocomplete="off" />
+              <datalist id="brandOptions"></datalist>
+              <p class="field-hint" id="brandHint"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="pNameEn" data-i18n="nameEn">Name (English)</label>
+            <input id="pNameEn" type="text" required autocomplete="off" />
+            <button class="btn btn-small ai-btn" id="aiFillBtn" type="button" data-i18n="aiAssist">AI Assist</button>
+            <p class="field-hint" id="aiStatus" data-i18n="aiBrands">Knows: iPhone, Galaxy, Pixel, Xiaomi, OPPO, Vivo, Honor, Huawei, OnePlus</p>
+          </div>
+
+          <div class="field">
+            <label for="pNameAr" data-i18n="nameAr">Name (Arabic)</label>
+            <input id="pNameAr" type="text" required autocomplete="off" />
+          </div>
+
+          <div class="field-row" data-phone-only>
+            <div class="field">
+              <label for="pCondition" data-i18n="condition">Condition</label>
+              <select id="pCondition">
+                <option value="new" data-i18n="conditionNew">New</option>
+                <option value="used" data-i18n="conditionUsed">Used</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pStorage" data-i18n="storageLabel">Storage</label>
+              <select id="pStorage">
+                <option value="128">128GB</option>
+                <option value="256">256GB</option>
+                <option value="512">512GB</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="pPrice" data-i18n="priceDA">Price (DA)</label>
+              <input id="pPrice" type="number" min="1000" step="1000" required inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label for="pWarranty" data-i18n="warrantyMonths">Warranty (months)</label>
+              <input id="pWarranty" type="number" min="0" inputmode="numeric" />
+            </div>
+          </div>
+
+          <div class="field-row" data-phone-only>
+            <div class="field">
+              <label for="pBattery" data-i18n="batteryHealth">Battery health (%) — used only</label>
+              <input id="pBattery" type="number" min="0" max="100" inputmode="numeric" />
+            </div>
+            <div class="field field--color">
+              <label for="pColor" data-i18n="color">Phone color</label>
+              <input id="pColor" type="color" value="#a9c0dd" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="pSpecsEn" data-i18n="specsEn">Specs (English, one per line)</label>
+              <textarea id="pSpecsEn" rows="3"></textarea>
+            </div>
+            <div class="field">
+              <label for="pSpecsAr" data-i18n="specsAr">Specs (Arabic, one per line)</label>
+              <textarea id="pSpecsAr" rows="3"></textarea>
+            </div>
+          </div>
+          <p class="field-hint" data-i18n="adminHintSpecs">One specification per line.</p>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="pNoteEn" data-i18n="noteEn">Note (English) — new phones</label>
+              <input id="pNoteEn" type="text" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="pNoteAr" data-i18n="noteAr">Note (Arabic) — new phones</label>
+              <input id="pNoteAr" type="text" autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="pPhotos" data-i18n="productPhotos">Product photos</label>
+            <input id="pPhotos" type="file" accept="image/*" multiple />
+            <p class="field-hint" data-i18n="photosHint">Add up to 6 images. They are resized and saved in this browser.</p>
+            <div class="photo-preview" id="photoPreview"></div>
+            <p class="field-hint" id="photoCount"></p>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit" data-i18n="addPhone">Add phone</button>
+            <button class="btn btn-ghost" type="reset" data-i18n="resetForm">Clear form</button>
+          </div>
+        </form>
+
+        <section class="admin-list-card">
+          <h2 data-i18n="listTitle">Catalogue</h2>
+          <div id="customList" class="admin-list"></div>
+        </section>
+      </div>
+
+      <section class="compare-panel">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow" data-i18n="compareEyebrow">Clear differences</span>
+            <h2 data-i18n="compareToolTitle">Compare two phones</h2>
+            <p class="section-sub" data-i18n="compareToolSub">Uses saved phone details — typed by admin or filled by AI Assist.</p>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="compareA" data-i18n="phoneA">Phone A</label>
+            <select class="select" id="compareA"></select>
+          </div>
+          <div class="field">
+            <label for="compareB" data-i18n="phoneB">Phone B</label>
+            <select class="select" id="compareB"></select>
+          </div>
+        </div>
+        <div id="compareResult" class="compare-result"></div>
+      </section>
+
+      <section class="stats-panel">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow" data-i18n="aiPerformance">AI performance</span>
+            <h2 data-i18n="statsTitle">How the AI is doing</h2>
+            <p class="section-sub" data-i18n="statsSub">Live counters shared with the customer store in this browser.</p>
+          </div>
+          <button class="btn btn-small btn-ghost" id="resetStatsBtn" type="button" data-i18n="resetStats">Reset stats</button>
+        </div>
+        <div class="stats-grid" id="statsGrid"></div>
+        <p class="field-hint" id="topModels"></p>
+        <p class="field-hint" id="lastAssist"></p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p data-i18n="footerText">Mobile Mix — new and used phones with clear condition labels.</p>
+      <a class="footer-link" href="index.html" data-i18n="backToStore">Back to store</a>
+    </div>
+  </footer>
+
+  <script src="data.js" defer></script>
+  <script src="brands.js" defer></script>
+  <script src="phone-kb.js" defer></script>
+  <script src="compare.js" defer></script>
+  <script src="assistant.js" defer></script>
+  <script src="admin.js" defer></script>
+</body>
+</html>
