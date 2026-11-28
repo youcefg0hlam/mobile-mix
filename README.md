@@ -6,7 +6,10 @@ Responsive English ⇄ Arabic store for **new** and **used** phones plus **acces
 
 - `index.html` — storefront structure (`data-i18n` keys)
 - `admin.html` — admin interface for adding/removing phones and accessories, and comparing them
-- `data.js` — shared translations, default catalogue (including accessories), localStorage helpers
+- `config.js` — public Supabase URL + anon key (safe to publish; no secrets)
+- `backend.js` — Supabase adapter: products, auth, Storage photos, Realtime sync; falls back to localStorage when config is empty
+- `supabase-schema.sql` — one-time database, RLS, Storage and Realtime setup
+- `data.js` — shared translations, default/offline catalogue, synchronous `MM` API backed by Supabase when configured
 - `app.js` — storefront: language toggle, phone filters, ±5,000 DA price range, cart, dynamic Accessories section
 - `admin.js` — admin form, catalogue list, type/brand fields, language/catalogue change events
 - `brands-algeria.json` — editable source of truth: top 10 brands per section (New, Used, Accessories)
@@ -16,11 +19,48 @@ Responsive English ⇄ Arabic store for **new** and **used** phones plus **acces
 - `compare.js` — shared comparison engine used by **both** admin and storefront
 - `styles.css` — responsive layout + RTL support + animated details overlay
 
-## Run it
+## Run it locally
 
 - Right-click `index.html` → **Open with Live Server** (installed), or
 - open `index.html` / `admin.html` directly in a browser, or
 - while this session is alive: `http://localhost:4173/` and `http://localhost:4173/admin.html`.
+
+With empty `config.js`, the site runs in local demo mode and saves products in this browser only.
+
+## Supabase setup (free, shared catalogue)
+
+1. Create a free project at <https://supabase.com>.
+2. Open **SQL Editor** and run the whole `supabase-schema.sql` file.
+3. In **Authentication → Users**, add your admin email/password. Enable MFA if you want.
+4. Run this in SQL Editor, replacing the email:
+
+   ```sql
+   update public.profiles set role = 'admin' where email = 'your-email@example.com';
+   ```
+
+5. In **Project Settings → API**, copy the **Project URL** and **anon/public key**.
+6. Paste them into `config.js`:
+
+   ```js
+   window.MM_CONFIG = {
+     url: 'https://YOUR-PROJECT.supabase.co',
+     anonKey: 'YOUR-ANON-KEY',
+     bucket: 'product-photos'
+   };
+   ```
+
+   The anon key is safe in a public repo because RLS enforces access. **Never** put the `service_role` key or DB password in the browser.
+
+Admin writes are allowed only when `profiles.role = 'admin'`. Visitors can read active products only.
+
+## Hosting (Cloudflare Pages, free)
+
+The GitHub repo is `https://github.com/youcefg0hlam/mobile-mix`.
+
+1. In Cloudflare: **Workers & Pages → Create → Pages → Connect to Git** and select `mobile-mix`.
+2. Framework preset: **None**. Build command: **empty**. Output directory: **/**.
+3. Deploy. Your public URL will be `https://mobile-mix.pages.dev`.
+4. Keep `admin.html` out of the public deploy: only publish `index.html`, `config.js`, `backend.js`, `data.js`, `brands.js`, `brands-algeria.json`, `phone-kb.js`, `compare.js`, `app.js` and `styles.css`. Run the admin locally, or host it in a separate private project behind Cloudflare Access.
 
 ## Admin
 
@@ -35,7 +75,7 @@ Open `admin.html` (also linked from the store footer as **Admin / لوحة ال�
 - note (EN + AR)
 - up to 6 product photos per item (`image/*`, multiple selection)
 
-Photos are resized and compressed in the browser before saving, then shown on the storefront card (first image with a count badge) and in the details overlay (gallery with thumbnails, arrows and keyboard ← / →). Remove any pending photo with the × button on its preview before saving. Phone-only fields are hidden when you pick Accessory. Saved products appear in the admin list and the storefront immediately: phones in **New / Used**, accessories in **Accessories**. Delete works from the admin list. Data is stored in this browser's `localStorage` under `mm-products` — it is not synced across devices. Connect a backend when you need a shared live catalogue.
+Photos are resized and compressed in the browser, then uploaded to the Supabase `product-photos` bucket. Their public URLs are stored in the `products` row and shown on the storefront card (first image with a count badge) and in the details overlay (gallery with thumbnails, arrows and keyboard ← / →). Remove any pending photo with the × button on its preview before saving. Phone-only fields are hidden when you pick Accessory. Saved products appear in every visitor's storefront immediately through Supabase Realtime: phones in **New / Used**, accessories in **Accessories**. Delete works from the admin list and removes the linked photos. With empty `config.js`, everything falls back to this browser's `localStorage` under `mm-products`.
 
 ## Algerian brand data
 
@@ -73,10 +113,10 @@ No API call is made. If you later want a hosted AI for unknown models or generat
 
 ## Live admin ⇄ store connection
 
-Both pages use the same `window.MM` catalogue and listen for browser `storage` events, so they stay in sync without a reload:
+Both pages use the same `window.MM` catalogue. With Supabase configured, Realtime pushes product changes to every open client and admin tab, then `MM.refreshProducts()` fires the existing `mm:catalogue-changed` event. In local demo mode, browser `storage` events provide the same sync on one machine.
 
-- adding or deleting any product in admin updates the storefront tab immediately
-- switching language on either page updates the other (including RTL)
+- adding or deleting any product in admin updates every visitor's storefront immediately
+- switching language on either page updates the other tab (including RTL)
 - AI usage counters update live in the admin dashboard
 
 Products saved after AI Assist carry `aiAssisted: true` and show an **AI-filled / معبأ بالذكاء** badge on the storefront card, in the details overlay and in the admin list.

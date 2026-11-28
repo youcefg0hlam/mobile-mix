@@ -7,6 +7,7 @@
   'use strict';
 
   const MM = window.MM;
+  const backend = window.MMBackend || null;
   let lang = MM.getLang();
 
   const $ = (id) => document.getElementById(id);
@@ -212,7 +213,7 @@
     window.dispatchEvent(new Event('mm:language-changed'));
   });
 
-  $('phoneForm').addEventListener('submit', (event) => {
+  $('phoneForm').addEventListener('submit', async (event) => {
     event.preventDefault();
 
     const type = $('pType').value;
@@ -241,35 +242,43 @@
     const form = event.currentTarget;
     const usedAI = form.dataset.aiAssisted === '1';
     const aiModel = form.dataset.aiModel || '';
+    const submit = form.querySelector('[type="submit"]');
 
-    MM.addProduct({
-      id: 'p_' + Date.now(),
-      type: type,
-      brand: brand,
-      condition: condition,
-      storage: isPhone ? Number($('pStorage').value) : 0,
-      price: price,
-      battery: isPhone && condition === 'used' ? Number($('pBattery').value) || 0 : 0,
-      warranty: Number($('pWarranty').value) || 0,
-      color: isPhone ? ($('pColor').value || '#a9c0dd') : '#c9d7f0',
-      name: { en: nameEn, ar: nameAr },
-      note: { en: noteEn, ar: noteAr },
-      specs: specs,
-      photos: pendingPhotos.map((photo) => photo.data),
-      aiAssisted: usedAI,
-      aiModel: aiModel
-    });
+    submit.disabled = true;
+    try {
+      await MM.addProduct({
+        id: 'p_' + Date.now(),
+        type: type,
+        brand: brand,
+        condition: condition,
+        storage: isPhone ? Number($('pStorage').value) : 0,
+        price: price,
+        battery: isPhone && condition === 'used' ? Number($('pBattery').value) || 0 : 0,
+        warranty: Number($('pWarranty').value) || 0,
+        color: isPhone ? ($('pColor').value || '#a9c0dd') : '#c9d7f0',
+        name: { en: nameEn, ar: nameAr },
+        note: { en: noteEn, ar: noteAr },
+        specs: specs,
+        photos: pendingPhotos.map((photo) => photo.data),
+        aiAssisted: usedAI,
+        aiModel: aiModel
+      });
 
-    if (usedAI) MM.trackAI('savedWithAI', { model: aiModel });
-    delete form.dataset.aiAssisted;
-    delete form.dataset.aiModel;
+      if (usedAI) MM.trackAI('savedWithAI', { model: aiModel });
+      delete form.dataset.aiAssisted;
+      delete form.dataset.aiModel;
 
-    clearPhotos();
-    form.reset();
-    applyProductType('phone');
-    renderList();
-    window.dispatchEvent(new Event('mm:catalogue-changed'));
-    MM.toast(t('savedToast'));
+      clearPhotos();
+      form.reset();
+      applyProductType('phone');
+      renderList();
+      MM.toast(t('savedToast'));
+    } catch (error) {
+      console.error('MM add product failed', error);
+      MM.toast(t('saveFailed') || 'Could not save the product.');
+    } finally {
+      submit.disabled = false;
+    }
   });
 
   $('phoneForm').addEventListener('reset', () => {
@@ -286,13 +295,20 @@
     renderPhotoPreview();
   });
 
-  $('customList').addEventListener('click', (event) => {
+  $('customList').addEventListener('click', async (event) => {
     const button = event.target.closest('[data-delete]');
     if (!button) return;
-    MM.deleteProduct(button.dataset.delete);
-    renderList();
-    window.dispatchEvent(new Event('mm:catalogue-changed'));
-    MM.toast(t('deletedToast'));
+    button.disabled = true;
+    try {
+      await MM.deleteProduct(button.dataset.delete);
+      renderList();
+      MM.toast(t('deletedToast'));
+    } catch (error) {
+      console.error('MM delete product failed', error);
+      MM.toast(t('deleteFailed') || 'Could not delete the product.');
+    } finally {
+      button.disabled = false;
+    }
   });
 
   $('resetStatsBtn').addEventListener('click', () => {
@@ -314,5 +330,67 @@
   });
 
   MM.applyProductType = applyProductType;
-  applyLanguage();
+
+  async function unlockAdmin() {
+    $('loginGate').hidden = true;
+    $('adminArea').hidden = false;
+    $('signOutBtn').hidden = !backend || !backend.enabled;
+    applyLanguage();
+    if (MM.refreshProducts) await MM.refreshProducts();
+  }
+
+  function lockAdmin(message) {
+    $('adminArea').hidden = true;
+    $('loginGate').hidden = false;
+    $('loginStatus').textContent = message || '';
+  }
+
+  async function checkAuth() {
+    if (!backend || !backend.enabled) {
+      $('loginStatus').textContent = t('localModeNote');
+      await unlockAdmin();
+      return;
+    }
+    if (await backend.isAdmin()) await unlockAdmin();
+    else lockAdmin('');
+  }
+
+  $('loginForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!backend || !backend.enabled) {
+      $('loginStatus').textContent = t('loginUnavailable');
+      return;
+    }
+    const button = $('loginSubmit');
+    button.disabled = true;
+    button.textContent = t('signingIn');
+    $('loginStatus').textContent = '';
+    try {
+      await backend.signIn($('adminEmail').value.trim(), $('adminPassword').value);
+      if (await backend.isAdmin()) await unlockAdmin();
+      else {
+        await backend.signOut();
+        lockAdmin(t('accessDenied'));
+      }
+    } catch (error) {
+      console.error('MM admin sign in failed', error);
+      lockAdmin(t('loginError'));
+    } finally {
+      button.disabled = false;
+      button.textContent = t('signIn');
+      $('adminPassword').value = '';
+    }
+  });
+
+  $('signOutBtn').addEventListener('click', async () => {
+    if (!backend || !backend.enabled) return;
+    await backend.signOut().catch(() => {});
+    lockAdmin('');
+  });
+
+  if (backend && backend.onAuthStateChange) {
+    backend.onAuthStateChange(() => { checkAuth(); });
+  }
+
+  checkAuth();
 })();

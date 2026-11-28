@@ -95,9 +95,20 @@
 
       adminPageTitle: 'Admin — Mobile Mix',
       adminTitle: 'Product manager',
-      adminSubtitle: 'Add phones and accessories to this browser catalogue with their full details.',
+      adminSubtitle: 'Add phones and accessories to the shared catalogue with their full details.',
       backToStore: 'Back to store',
-      adminNote: "Changes are saved in this browser only (localStorage). For a shared live store, connect a backend later.",
+      adminNote: 'Changes are saved to the shared database and appear for every visitor.',
+      localModeNote: 'Local demo mode — products are saved in this browser only.',
+      adminLoginTitle: 'Admin sign in',
+      adminLoginText: 'Sign in with your Mobile Mix admin account to manage the catalogue.',
+      emailLabel: 'Email',
+      passwordLabel: 'Password',
+      signIn: 'Sign in',
+      signingIn: 'Signing in…',
+      signOut: 'Sign out',
+      loginError: 'Sign in failed. Check your email and password.',
+      accessDenied: 'This account is not an admin. Ask the owner to enable admin access.',
+      loginUnavailable: 'Admin access needs Supabase. Fill in config.js first.',
       formTitle: 'Add a product',
       productType: 'Product type',
       typePhone: 'Phone',
@@ -123,7 +134,9 @@
       emptyList: 'No custom products yet.',
       delete: 'Delete',
       savedToast: 'Phone added',
+      saveFailed: 'Could not save the product.',
       deletedToast: 'Phone removed',
+      deleteFailed: 'Could not delete the product.',
       requiredToast: 'Fill the name and price first.',
       adminHintSpecs: 'One specification per line.',
       customBadge: 'Custom',
@@ -274,9 +287,20 @@
 
       adminPageTitle: 'لوحة التحكم — موبايل ميكس',
       adminTitle: 'إدارة المنتجات',
-      adminSubtitle: 'أضف هواتف وإكسسوارات إلى كتالوج هذا المتصفح بكل تفاصيلها.',
+      adminSubtitle: 'أضف هواتف وإكسسوارات إلى الكتالوج المشترك بكل تفاصيلها.',
       backToStore: 'العودة للمتجر',
-      adminNote: 'التغييرات تُحفظ في هذا المتصفح فقط (localStorage). ولمتجر مشترك لاحقاً يجب ربط خادم خلفي.',
+      adminNote: 'التغييرات تُحفظ في قاعدة البيانات المشتركة وتظهر لكل زائر.',
+      localModeNote: 'وضع تجريبي محلي — تُحفظ المنتجات في هذا المتصفح فقط.',
+      adminLoginTitle: 'تسجيل دخول الإدارة',
+      adminLoginText: 'سجّل الدخول بحساب الإدارة الخاص بموبايل ميكس لإدارة الكتالوج.',
+      emailLabel: 'البريد الإلكتروني',
+      passwordLabel: 'كلمة المرور',
+      signIn: 'تسجيل الدخول',
+      signingIn: 'جارٍ تسجيل الدخول…',
+      signOut: 'تسجيل الخروج',
+      loginError: 'فشل تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة المرور.',
+      accessDenied: 'هذا الحساب ليس مسؤولاً. اطلب من المالك تفعيل صلاحية الإدارة.',
+      loginUnavailable: 'تحتاج لوحة الإدارة إلى Supabase. املأ ملف config.js أولاً.',
       formTitle: 'إضافة منتج',
       productType: 'نوع المنتج',
       typePhone: 'هاتف',
@@ -302,7 +326,9 @@
       emptyList: 'لا توجد منتجات مضافة بعد.',
       delete: 'حذف',
       savedToast: 'تمت إضافة الهاتف',
+      saveFailed: 'تعذر حفظ المنتج.',
       deletedToast: 'تم حذف الهاتف',
+      deleteFailed: 'تعذر حذف المنتج.',
       requiredToast: 'أدخل الاسم والسعر أولاً.',
       adminHintSpecs: 'مواصفة واحدة في كل سطر.',
       customBadge: 'مضاف',
@@ -502,7 +528,13 @@
     } catch (e) { /* storage unavailable */ }
   }
 
+  /* When Supabase is configured, dbProducts is the shared catalogue and
+     localStorage is only an offline fallback / migration source. */
+  const backend = window.MMBackend && window.MMBackend.enabled ? window.MMBackend : null;
+  let dbProducts = null;
+
   function getCustomProducts() {
+    if (dbProducts) return dbProducts.slice();
     try {
       const raw = localStorage.getItem(PRODUCTS_KEY);
       const list = raw ? JSON.parse(raw) : [];
@@ -531,16 +563,53 @@
   }
 
   function getProducts() {
+    if (dbProducts) return dbProducts.map(normalizeProduct);
     return defaultProducts.concat(getCustomProducts()).map(normalizeProduct);
   }
 
-  function addProduct(product) {
+  /* Kept synchronous so all existing renderers work unchanged. Realtime
+     and writes call refreshProducts(), which fires mm:catalogue-changed. */
+  async function refreshProducts() {
+    if (!backend) return [];
+    try {
+      const list = await backend.loadProducts();
+      dbProducts = Array.isArray(list) ? list : [];
+      window.dispatchEvent(new Event('mm:catalogue-changed'));
+      return dbProducts;
+    } catch (error) {
+      console.error('MM catalogue refresh failed', error);
+      return dbProducts || [];
+    }
+  }
+
+  function ready() {
+    return backend ? backend.ready.then(() => true) : Promise.resolve(false);
+  }
+
+  if (backend) backend.ready.then(() => refreshProducts());
+
+  async function addProduct(product) {
+    if (backend) {
+      const created = await backend.addProduct(product);
+      if (created) {
+        dbProducts = [created].concat((dbProducts || []).filter((p) => String(p.id) !== String(created.id)));
+        window.dispatchEvent(new Event('mm:catalogue-changed'));
+      }
+      return created;
+    }
     const list = getCustomProducts();
     list.push(product);
     saveCustomProducts(list);
+    return product;
   }
 
-  function deleteProduct(id) {
+  async function deleteProduct(id) {
+    if (backend) {
+      await backend.deleteProduct(id);
+      dbProducts = (dbProducts || []).filter((p) => String(p.id) !== String(id));
+      window.dispatchEvent(new Event('mm:catalogue-changed'));
+      return;
+    }
     saveCustomProducts(getCustomProducts().filter((p) => String(p.id) !== String(id)));
   }
 
@@ -661,6 +730,9 @@
     getProducts: getProducts,
     getCustomProducts: getCustomProducts,
     productType: productType,
+    backendEnabled: !!backend,
+    ready: ready,
+    refreshProducts: refreshProducts,
     addProduct: addProduct,
     deleteProduct: deleteProduct,
     number: number,
