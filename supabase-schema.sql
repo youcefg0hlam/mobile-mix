@@ -55,6 +55,12 @@ grant execute on function public.is_admin() to anon, authenticated;
 alter table public.profiles enable row level security;
 alter table public.products enable row level security;
 
+-- Table privileges are required before RLS policies can be used via the API.
+grant usage on schema public to anon, authenticated;
+grant select on public.products to anon, authenticated;
+grant insert, update, delete on public.products to authenticated;
+grant select on public.profiles to authenticated;
+
 drop policy if exists "profile self read" on public.profiles;
 create policy "profile self read" on public.profiles for select
 using (id = auth.uid());
