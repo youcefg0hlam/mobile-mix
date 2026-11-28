@@ -59,12 +59,12 @@ The GitHub repo is `https://github.com/youcefg0hlam/mobile-mix`.
 
 1. In Cloudflare: **Workers & Pages → Create → Pages → Connect to Git** and select `mobile-mix`.
 2. Framework preset: **None**. Build command: **empty**. Output directory: **/**.
-3. Deploy. Your public URL will be `https://mobile-mix.pages.dev`.
-4. Keep `admin.html` out of the public deploy: only publish `index.html`, `config.js`, `backend.js`, `data.js`, `brands.js`, `brands-algeria.json`, `phone-kb.js`, `compare.js`, `app.js` and `styles.css`. Run the admin locally, or host it in a separate private project behind Cloudflare Access.
+3. Deploy. Your public URL is `https://mobile-mix.pages.dev`.
+4. The live storefront is `https://mobile-mix.pages.dev/` and the private admin is `https://mobile-mix.pages.dev/admin.html`. There is no Admin link in the public storefront. The admin is protected by Supabase Auth plus an `admin` role check, and all writes are enforced by RLS. `admin.html` also has a `noindex` meta tag.
 
 ## Admin
 
-Open `admin.html` (also linked from the store footer as **Admin / لوحة التحكم**). Fill in:
+Open the private admin URL `https://mobile-mix.pages.dev/admin.html` (or local `admin.html`) and sign in with the owner-provided admin account. Fill in:
 
 - **Product type**: Phone or Accessory
 - **Brand** (suggested from `brands-algeria.json` for the selected type)
